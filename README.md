@@ -274,4 +274,4 @@ jupyter notebook marketing_campaign_ab_testing_analysis.ipynb
 ## 👨‍💻 Repository & Credits
 
 - **Repository:** [https://github.com/ashishpatel1908/A-B-testing](https://github.com/ashishpatel1908/A-B-testing) (`@ashishpatel1908`)
-- **Original Framework Author:** Swastik Gupta (`@Swastikk31`)
+
