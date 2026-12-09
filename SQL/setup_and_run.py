@@ -4,11 +4,15 @@ A/B Testing Analysis — SQLite Database Setup & Query Runner
 Creates a local SQLite database, loads sample data,
 and runs all 16 SQL queries showing results.
 
-Run: python sql/setup_and_run.py
+Run: python SQL/setup_and_run.py
 """
 
 import sqlite3
-import pandas as pd
+try:
+    import pandas as pd
+    HAS_PANDAS = True
+except ImportError:
+    HAS_PANDAS = False
 import os
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -18,30 +22,35 @@ SQL_DIR = SCRIPT_DIR
 
 def run_sql_file(conn, filepath):
     """Execute all statements in a SQL file."""
-    with open(filepath, "r") as f:
+    with open(filepath, "r", encoding="utf-8") as f:
         sql = f.read()
-    # Split on semicolons but skip empty statements
-    statements = [s.strip() for s in sql.split(";") if s.strip() and not s.strip().startswith("--")]
-    cursor = conn.cursor()
-    for stmt in statements:
-        try:
-            cursor.execute(stmt)
-        except sqlite3.Error as e:
-            print(f"  Warning: {e} — skipping statement")
-    conn.commit()
+    conn.executescript(sql)
 
 
 def run_query(conn, query, title):
-    """Run a single query and print results as a DataFrame."""
+    """Run a single query and print results as a DataFrame or formatted table."""
     print(f"\n{'='*65}")
     print(f"  {title}")
     print(f"{'='*65}")
     try:
-        df = pd.read_sql_query(query, conn)
-        print(df.to_string(index=False))
+        if HAS_PANDAS:
+            df = pd.read_sql_query(query, conn)
+            print(df.to_string(index=False))
+            return df
+        else:
+            cursor = conn.cursor()
+            cursor.execute(query)
+            cols = [desc[0] for desc in cursor.description]
+            rows = cursor.fetchall()
+            header = " | ".join(cols)
+            print(header)
+            print("-" * len(header))
+            for row in rows:
+                print(" | ".join(str(v) for v in row))
+            return rows
     except Exception as e:
         print(f"Error: {e}")
-    return df
+        return None
 
 
 # ── MAIN ──────────────────────────────────────────────────────────────────────
