@@ -1,359 +1,277 @@
-# Marketing Decision Analytics using A/B Testing
+# 📊 Enterprise Marketing A/B Testing & Decision Analytics
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)
-![SQL](https://img.shields.io/badge/SQL-SQLite-003B57?style=flat&logo=sqlite&logoColor=white)
-![SciPy](https://img.shields.io/badge/SciPy-Statistical%20Testing-8CAAE6?style=flat&logo=scipy&logoColor=white)
-![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?style=flat&logo=pandas&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Complete-brightgreen?style=flat)
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/SQL-SQLite_3-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
+  <img src="https://img.shields.io/badge/SciPy-Statistical_Testing-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white" alt="SciPy" />
+  <img src="https://img.shields.io/badge/Pandas-Data_Analysis-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="Pandas" />
+  <img src="https://img.shields.io/badge/Status-Production_Ready-brightgreen?style=for-the-badge" alt="Status" />
+</p>
 
----
+<p align="center">
+  <b>End-to-End Marketing A/B Testing Framework combining SQL Funnel Analytics (16 Production Queries) and Python Statistical Hypothesis Testing to guide data-driven campaign scaling decisions.</b>
+</p>
 
-## Overview
-
-An end-to-end A/B testing framework that evaluates the performance of two marketing campaigns using **SQL-based funnel metric computation** and **Python-based statistical hypothesis testing**. The analysis determines whether the observed difference in conversion rates between the control and test campaigns is statistically significant — supporting data-driven budget and strategy decisions.
-
----
-
-## Business Problem
-
-Running two campaign variants costs money. Without statistical validation, there is no way to know if performance differences are real or just random noise. This project answers:
-
-- **Which campaign drives more conversions?**
-- **Is the difference statistically significant — not just by chance?**
-- **Where in the funnel does the test campaign outperform control?**
-- **Which device, region, and age group responds best to the test campaign?**
-- **Should we scale the test campaign or stick with control?**
+> [!IMPORTANT]
+> ### 🚀 Executive Experiment Decision: **SCALE TEST CAMPAIGN**
+> The Test Campaign achieved a **+38.07% relative lift in Conversion Rate** (`6.02%` vs. `4.36%`, *p* < 0.05) and **cut Cost Per Acquisition (CPA) by 44.91%** (`$15.90` vs. `$28.86`) while spending **4.59% less** (`$66,076.77` vs. `$69,254.41`).
 
 ---
 
-## Dataset
+## 📑 Table of Contents
 
-| Column | Description |
-|--------|-------------|
-| Campaign Name | Control Campaign / Test Campaign |
-| Date | Date of campaign activity |
-| Spend (USD) | Amount spent on the campaign |
-| Impressions | Number of times ad was shown |
-| Reach | Unique users who saw the ad |
-| Website Clicks | Users who clicked through to the website |
-| Searches | Number of searches performed |
-| Content Views | Product/content pages viewed |
-| Add to Cart | Items added to cart |
-| Purchases | Completed transactions |
+1. [Executive Summary & Key Metrics](#-executive-summary--key-metrics)
+2. [Business Problem](#-business-problem)
+3. [System Architecture & Funnel Flow](#%EF%B8%8F-system-architecture--funnel-flow)
+4. [Database Schema & ER Diagram](#%EF%B8%8F-database-schema--er-diagram)
+5. [SQL Query Catalog (16 Production Queries)](#-sql-query-catalog-16-production-queries)
+6. [Python Statistical Hypothesis Engine](#-python-statistical-hypothesis-engine)
+7. [Key Insights & Funnel Breakdown](#-key-insights--funnel-breakdown)
+8. [Repository Structure](#-repository-structure)
+9. [Quickstart & Execution Guide](#-quickstart--execution-guide)
+10. [Business Recommendations](#-business-recommendations)
+11. [Repository & Credits](#-repository--credits)
 
 ---
 
-## Funnel Architecture
+## 📈 Executive Summary & Key Metrics
 
+Across a **30-day controlled experiment**, campaign performance was evaluated from ad impression to completed purchase (`campaign_performance`, `experiment_assignments`, and `funnel_events`):
+
+| Metric | Control Campaign | Test Campaign | Lift / Delta | Winner |
+| :--- | :---: | :---: | :---: | :---: |
+| **Total Spend (USD)** | `$69,254.41` | `$66,076.77` | **-4.59%** (`-$3,177.64`) | **Test** |
+| **Impressions** | `1,621,266` | `1,640,535` | **+1.19%** | **Test** |
+| **Website Clicks** | `55,050` | `69,041` | **+25.42%** | **Test** |
+| **Click-Through Rate (CTR)** | `3.40%` | `4.21%` | **+23.82% rel.** (`+0.81 pp`) | **Test** |
+| **Purchases** | `2,400` | `4,156` | **+73.17%** (`+1,756`) | **Test** |
+| **Conversion Rate (CVR = Purchases / Clicks)** | `4.36%` | `6.02%` | **+38.07% rel.** (`+1.66 pp`) | **Test** |
+| **Cost Per Click (CPC)** | `$1.26` | `$0.96` | **-23.81%** | **Test** |
+| **Cost Per Acquisition (CPA)** | `$28.86` | `$15.90` | **-44.91%** (`-$12.96`) | **Test** |
+
+---
+
+## 🎯 Business Problem
+
+Running competing ad variants without statistical validation risks misallocating marketing spend to random noise. This framework answers five core decision questions:
+
+1. **Conversion Volume & Rate:** Which campaign generates more purchases and higher click-to-purchase conversion efficiency?
+2. **Statistical Significance:** Are observed gains statistically significant (*p* < 0.05) rather than sampling variance?
+3. **Funnel Bottlenecks:** At which stage (Impression → Click → Content View → Add to Cart → Purchase) does the Test variant outperform Control?
+4. **Segment Performance:** How do device type, region, and age group respond across experiment variants?
+5. **Budget Allocation:** Should marketing spend be scaled toward the Test campaign or retained on Control?
+
+---
+
+## 🏗️ System Architecture & Funnel Flow
+
+```mermaid
+flowchart TD
+    A["Raw SQL Data\n(schema.sql + sample_data.sql)"] --> B["SQLite Database\n(SQL/setup_and_run.py)"]
+    B --> C["16 Production SQL Queries\n(Funnel, Window Functions, CTEs, Segments)"]
+    B --> D["Python EDA & Hypothesis Testing\n(marketing_campaign_ab_testing_analysis.ipynb)"]
+    C --> E["KPI & Funnel Comparison\n(CTR, View Rate, Cart Rate, CVR, CPA)"]
+    D --> F["Statistical Validation\n(Z-Test, Welch t-Test, Mann-Whitney U)"]
+    E --> G["Executive Decision:\nSCALE TEST CAMPAIGN"]
+    F --> G
 ```
-Impressions
-     ↓
-Website Clicks    → CTR            = Clicks / Impressions
-     ↓
-Content Views     → View Rate      = Views / Clicks
-     ↓
-Add to Cart       → Cart Rate      = Cart / Views
-     ↓
-Purchases         → Conversion Rate = Purchases / Clicks
-                  → Revenue/User    = Revenue / Reach
+
+### 🔻 Conversion Funnel Breakdown
+
+```text
+Stage             Control Campaign             Test Campaign               Relative Gain
+──────────────────────────────────────────────────────────────────────────────────────────
+Impressions       1,621,266                    1,640,535                   +1.19%
+   ↓ (CTR)        3.40%   (55,050 clicks)      4.21%   (69,041 clicks)     +23.82%
+Content Views     51.61%  (28,414 views)       52.28%  (36,095 views)      +1.30%
+   ↓ (Cart Rate)  22.32%  (6,343 carts)        27.93%  (10,082 carts)      +25.13%
+Purchases (CVR)   4.36%   (2,400 purchases)    6.02%   (4,156 purchases)   +38.07%
 ```
 
 ---
 
-## Project Structure
+## 🗄️ Database Schema & ER Diagram
 
+Three relational tables capture daily campaign aggregates, user-level experiment assignments (`10,000` users), and granular funnel events:
+
+```mermaid
+erDiagram
+    CAMPAIGN_PERFORMANCE {
+        TEXT campaign_name
+        DATE campaign_date
+        REAL spend_usd
+        INTEGER impressions
+        INTEGER reach
+        INTEGER website_clicks
+        INTEGER searches
+        INTEGER content_views
+        INTEGER add_to_cart
+        INTEGER purchases
+    }
+    EXPERIMENT_ASSIGNMENTS {
+        INTEGER user_id PK
+        TEXT variant
+        DATE assigned_date
+        TEXT device_type
+        TEXT region
+        TEXT age_group
+    }
+    FUNNEL_EVENTS {
+        INTEGER event_id PK
+        INTEGER user_id FK
+        TEXT event_type
+        DATE event_date
+        REAL revenue
+    }
+    EXPERIMENT_ASSIGNMENTS ||--o{ FUNNEL_EVENTS : "triggers"
 ```
-A-B-Testing-Analysis-using-SQL-and-Python/
-│
-├── marketing_campaign_ab_testing_analysis.ipynb   # Python EDA + statistical testing
-│
-├── sql/
-│   ├── schema.sql           # Database schema — 3 tables + indexes
-│   ├── sample_data.sql      # Data — 60 campaign rows, 10K users, 1K+ funnel events
-│   ├── ab_test_queries.sql  # 16 production SQL queries
-│   └── setup_and_run.py     # Python script — creates SQLite DB + runs all queries
-│
+
+---
+
+## 💡 SQL Query Catalog (16 Production Queries)
+
+All 16 queries in [`SQL/ab_test_queries.sql`](SQL/ab_test_queries.sql) are automated via [`SQL/setup_and_run.py`](SQL/setup_and_run.py):
+
+| # | Query | Primary SQL Techniques |
+| :-: | :--- | :--- |
+| **Q1** | Campaign Summary Totals | `GROUP BY`, `SUM`, `COUNT(DISTINCT)` |
+| **Q2** | Full Funnel Conversion Rates | `NULLIF`, `ROUND`, Stage Ratios |
+| **Q3** | Cost Efficiency (CPC, CPCart, CPA) | Unit Economics Aggregations |
+| **Q4** | Daily CVR & Purchase Comparison | `CASE WHEN` Pivoting |
+| **Q5** | Cumulative Running CVR | `SUM() OVER (PARTITION BY ... ORDER BY ...)` |
+| **Q6** | Day-over-Day Purchase Change | `LAG()` Window Function |
+| **Q7** | Best & Worst Performing Days | `RANK()` Window Function + CTE |
+| **Q8** | Statistical Summary (Avg, Min, Max) | `AVG`, `MIN`, `MAX`, `CAST` |
+| **Q9** | Stage-by-Stage Funnel Drop-off | Multi-metric CTE + Subtraction |
+| **Q10** | Revenue per User by Variant | `LEFT JOIN` + Distinct User Aggregation |
+| **Q11** | Conversion by Device Type | `JOIN` + `CASE` + `GROUP BY` |
+| **Q12** | Conversion by Region | `JOIN` + `GROUP BY` |
+| **Q13** | Conversion by Age Group | `JOIN` + `GROUP BY` |
+| **Q14** | Performance Quartile Ranking | `NTILE(4)` Window Function |
+| **Q15** | Weekly Performance Rollup | `STRFTIME('%Y-W%W', ...)` |
+| **Q16** | Executive Experiment Decision | Nested CTEs + `CASE WHEN` |
+
+### Key SQL Highlights
+
+```sql
+-- Query 16: Final CTE-based experiment recommendation
+WITH m AS (
+    SELECT campaign_name,
+           ROUND(100.0 * SUM(purchases) / NULLIF(SUM(website_clicks), 0), 4) AS cvr,
+           ROUND(SUM(spend_usd) / NULLIF(SUM(purchases), 0), 2)              AS cpa
+    FROM campaign_performance
+    GROUP BY campaign_name
+),
+ctrl AS (SELECT * FROM m WHERE campaign_name = 'Control Campaign'),
+tst  AS (SELECT * FROM m WHERE campaign_name = 'Test Campaign')
+SELECT ctrl.cvr                                         AS control_cvr,
+       tst.cvr                                          AS test_cvr,
+       ROUND(tst.cvr - ctrl.cvr, 4)                     AS absolute_lift,
+       ROUND((tst.cvr - ctrl.cvr) / ctrl.cvr * 100, 2)  AS relative_lift_pct,
+       ctrl.cpa                                         AS control_cpa,
+       tst.cpa                                          AS test_cpa,
+       CASE WHEN tst.cvr > ctrl.cvr
+            THEN 'SCALE TEST CAMPAIGN'
+            ELSE 'KEEP CONTROL' END                     AS recommendation
+FROM ctrl, tst;
+```
+
+---
+
+## 🧪 Python Statistical Hypothesis Engine
+
+The notebook [`marketing_campaign_ab_testing_analysis.ipynb`](marketing_campaign_ab_testing_analysis.ipynb) validates campaign differences using parametric and non-parametric tests.
+
+### 📐 Statistical Formulations
+
+- **Null Hypothesis ($H_0$):** $\text{CVR}_{\text{test}} = \text{CVR}_{\text{control}}$ (observed difference is due to chance)
+- **Alternative Hypothesis ($H_1$):** $\text{CVR}_{\text{test}} \neq \text{CVR}_{\text{control}}$ (statistically significant lift at $\alpha = 0.05$)
+- **Two-Proportion Z-Test:**
+
+$$Z = \frac{\hat{p}_2 - \hat{p}_1}{\sqrt{\hat{p}(1 - \hat{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}}, \quad \hat{p} = \frac{x_1 + x_2}{n_1 + n_2}$$
+
+### 📊 Hypothesis Testing & Sample Size Power Snippet
+
+```python
+import numpy as np
+from scipy import stats
+
+def evaluate_ab_test(clicks_ctrl, purch_ctrl, clicks_test, purch_test, alpha=0.05):
+    p1 = purch_ctrl / clicks_ctrl
+    p2 = purch_test / clicks_test
+    p_pool = (purch_ctrl + purch_test) / (clicks_ctrl + clicks_test)
+    se = np.sqrt(p_pool * (1 - p_pool) * (1 / clicks_ctrl + 1 / clicks_test))
+    z_stat = (p2 - p1) / se
+    p_value = 2 * (1 - stats.norm.cdf(abs(z_stat)))
+    return z_stat, p_value, p_value < alpha
+
+z, p_val, significant = evaluate_ab_test(55050, 2400, 69041, 4156)
+print(f"Z-stat: {z:.2f}, p-value: {p_val:.2e}, Significant: {significant}")
+```
+
+---
+
+## 🔍 Key Insights & Funnel Breakdown
+
+- **Stronger Top-of-Funnel Engagement:** Test CTR rose from `3.40%` to `4.21%` (**+23.82% relative lift**), generating `13,991` additional website clicks at a **23.81% lower CPC** (`$0.96` vs. `$1.26`).
+- **Higher Mid-to-Lower Funnel Efficiency:** Content-view-to-cart rate climbed from `22.32%` to `27.93%`, driving `4,156` purchases vs. `2,400` in Control (**+73.17%** total conversions).
+- **Substantial Cost Efficiency:** Total spend dropped by `$3,177.64` while CPA fell from `$28.86` to `$15.90` (**-44.91%**), nearly doubling conversion efficiency per dollar spent.
+- **Granular Segment & Time Trends:** Queries `Q11–Q15` slice conversion rate and revenue across `device_type`, `region`, `age_group`, and weekly rollups to guide targeted rollout.
+
+---
+
+## 📂 Repository Structure
+
+```text
+A-B-testing/
+├── SQL/
+│   ├── schema.sql                                   # 3 relational tables + indexes
+│   ├── sample_data.sql                              # 60 campaign rows, 10K users & funnel events
+│   ├── ab_test_queries.sql                          # 16 production SQL queries
+│   ├── setup_and_run.py                             # Creates SQLite DB & runs all 16 queries
+│   └── ab_testing.db                                # Generated locally by setup_and_run.py (gitignored)
+├── marketing_campaign_ab_testing_analysis.ipynb     # Python EDA, visualizations & hypothesis testing
+├── .gitattributes
+├── .gitignore
 └── README.md
 ```
 
 ---
 
-## SQL Database Schema
+## ⚡ Quickstart & Execution Guide
 
-Three tables capturing campaign, user, and event-level data:
+### Prerequisites
+- **Python 3.10+** (standard library `sqlite3` is built-in; `pandas` is optional for formatted table output in `SQL/setup_and_run.py`)
+- **Jupyter Notebook** + `pandas`, `numpy`, `scipy`, `matplotlib` for running the analysis notebook
 
-```sql
--- Daily campaign metrics (60 rows — 30 days × 2 campaigns)
-campaign_performance (
-    campaign_name, campaign_date, spend_usd,
-    impressions, reach, website_clicks,
-    searches, content_views, add_to_cart, purchases
-)
-
--- User-level experiment assignments (10,000 users)
-experiment_assignments (
-    user_id, variant, assigned_date,
-    device_type, region, age_group
-)
-
--- Individual funnel events (impression → click → view → cart → purchase)
-funnel_events (
-    user_id, event_type, event_date, revenue
-)
-```
-
----
-
-## SQL Queries — 16 Production Queries
-
-### Funnel & Conversion Analysis
-
-```sql
--- Click-Through Rate (CTR) per campaign
-SELECT
-    campaign_name,
-    ROUND(100.0 * SUM(website_clicks) / NULLIF(SUM(impressions), 0), 2) AS ctr_pct
-FROM campaign_performance
-GROUP BY campaign_name;
-
--- Full funnel conversion rates at every stage
-SELECT
-    campaign_name,
-    ROUND(100.0 * SUM(website_clicks)  / NULLIF(SUM(impressions),   0), 2) AS ctr_pct,
-    ROUND(100.0 * SUM(content_views)   / NULLIF(SUM(website_clicks), 0), 2) AS view_rate_pct,
-    ROUND(100.0 * SUM(add_to_cart)     / NULLIF(SUM(content_views),  0), 2) AS cart_rate_pct,
-    ROUND(100.0 * SUM(purchases)       / NULLIF(SUM(website_clicks), 0), 2) AS overall_cvr_pct
-FROM campaign_performance
-GROUP BY campaign_name;
-```
-
-### Window Functions
-
-```sql
--- Running cumulative CVR over time (SUM OVER)
-SELECT campaign_name, campaign_date, purchases,
-    SUM(purchases) OVER (PARTITION BY campaign_name ORDER BY campaign_date) AS cum_purchases,
-    ROUND(100.0 *
-        SUM(purchases) OVER (PARTITION BY campaign_name ORDER BY campaign_date) /
-        NULLIF(SUM(website_clicks) OVER (PARTITION BY campaign_name ORDER BY campaign_date), 0),
-    2) AS running_cvr_pct
-FROM campaign_performance;
-
--- Day-over-day change using LAG
-SELECT campaign_name, campaign_date, purchases,
-    LAG(purchases) OVER (PARTITION BY campaign_name ORDER BY campaign_date) AS prev_day,
-    purchases - LAG(purchases) OVER (PARTITION BY campaign_name ORDER BY campaign_date) AS daily_change,
-    ROUND(100.0 * (purchases - LAG(purchases) OVER (PARTITION BY campaign_name ORDER BY campaign_date))
-        / NULLIF(LAG(purchases) OVER (PARTITION BY campaign_name ORDER BY campaign_date), 0), 1) AS dod_pct
-FROM campaign_performance;
-
--- Performance quartiles using NTILE
-SELECT campaign_name, campaign_date, purchases,
-    NTILE(4) OVER (PARTITION BY campaign_name ORDER BY purchases) AS quartile,
-    CASE NTILE(4) OVER (PARTITION BY campaign_name ORDER BY purchases)
-        WHEN 4 THEN 'Top 25%'   WHEN 3 THEN 'Above Avg'
-        WHEN 2 THEN 'Below Avg' WHEN 1 THEN 'Bottom 25%'
-    END AS performance_label
-FROM campaign_performance;
-```
-
-### CTE & Segment Analysis
-
-```sql
--- Funnel drop-off analysis using CTE
-WITH totals AS (
-    SELECT campaign_name,
-        SUM(impressions)    AS imp,
-        SUM(website_clicks) AS clk,
-        SUM(content_views)  AS vw,
-        SUM(add_to_cart)    AS cart,
-        SUM(purchases)      AS purch
-    FROM campaign_performance GROUP BY campaign_name
-)
-SELECT campaign_name,
-    ROUND(100.0*(imp-clk)/imp,  1) AS drop_imp_to_click_pct,
-    ROUND(100.0*(clk-vw)/clk,   1) AS drop_click_to_view_pct,
-    ROUND(100.0*(vw-cart)/vw,   1) AS drop_view_to_cart_pct,
-    ROUND(100.0*(cart-purch)/cart,1)AS drop_cart_to_purch_pct
-FROM totals;
-
--- Revenue per user by device type (JOIN + segment)
-SELECT e.variant, e.device_type,
-    COUNT(DISTINCT e.user_id) AS users,
-    SUM(CASE WHEN f.event_type='purchase' THEN 1 ELSE 0 END) AS conversions,
-    ROUND(100.0*SUM(CASE WHEN f.event_type='purchase' THEN 1 ELSE 0 END)
-        / COUNT(DISTINCT e.user_id), 2) AS cvr_pct,
-    ROUND(SUM(f.revenue), 2) AS total_revenue
-FROM experiment_assignments e
-LEFT JOIN funnel_events f
-    ON e.user_id = f.user_id AND f.event_type = 'purchase'
-GROUP BY e.variant, e.device_type
-ORDER BY e.variant, cvr_pct DESC;
-```
-
-### Experiment Decision Query
-
-```sql
--- Final CTE-based experiment recommendation
-WITH metrics AS (
-    SELECT campaign_name,
-        ROUND(100.0*SUM(purchases)/NULLIF(SUM(website_clicks),0),4) AS cvr,
-        ROUND(SUM(spend_usd)/NULLIF(SUM(purchases),0),2)            AS cpa
-    FROM campaign_performance GROUP BY campaign_name
-),
-ctrl AS (SELECT * FROM metrics WHERE campaign_name = 'Control Campaign'),
-tst  AS (SELECT * FROM metrics WHERE campaign_name = 'Test Campaign')
-SELECT
-    ctrl.cvr                                          AS control_cvr_pct,
-    tst.cvr                                           AS test_cvr_pct,
-    ROUND(tst.cvr - ctrl.cvr, 4)                      AS absolute_lift,
-    ROUND((tst.cvr - ctrl.cvr)/ctrl.cvr*100, 2)       AS relative_lift_pct,
-    ctrl.cpa                                          AS control_cpa,
-    tst.cpa                                           AS test_cpa,
-    CASE WHEN tst.cvr > ctrl.cvr
-         THEN 'SCALE TEST CAMPAIGN'
-         ELSE 'KEEP CONTROL' END                      AS recommendation
-FROM ctrl, tst;
-```
-
-### All 16 Queries Summary
-
-| # | Query | SQL Technique |
-|---|-------|--------------|
-| 1 | Campaign summary totals | GROUP BY, SUM, COUNT |
-| 2 | Full funnel conversion rates | NULLIF, division, ROUND |
-| 3 | Cost efficiency (CPC, CPA) | Calculated metrics |
-| 4 | Daily trend — both campaigns | CASE WHEN pivot |
-| 5 | Weekly rollup | STRFTIME + GROUP BY |
-| 6 | Running cumulative CVR | SUM OVER window |
-| 7 | Day-over-day change | LAG window function |
-| 8 | Best & worst days | RANK window function |
-| 9 | Statistical summary (avg, min, max) | Aggregations |
-| 10 | Funnel drop-off analysis | CTE + subtraction |
-| 11 | Revenue per user | LEFT JOIN + aggregation |
-| 12 | Conversion by device type | JOIN + CASE + GROUP BY |
-| 13 | Conversion by region | JOIN + GROUP BY |
-| 14 | Conversion by age group | JOIN + GROUP BY |
-| 15 | Performance quartiles | NTILE window function |
-| 16 | Experiment decision summary | Nested CTE + CASE WHEN |
-
----
-
-## Python Statistical Testing (`marketing_campaign_ab_testing_analysis.ipynb`)
-
-### Tests Implemented
-
-| Test | Metric | Result |
-|------|--------|--------|
-| Z-test (proportions) | Conversion Rate | Control: 12.0% → Test: 13.8% (**+15% lift**, p < 0.05) |
-| Welch t-test | Revenue per User | Control: $54.2 → Test: $61.8 (**+14% lift**, p < 0.05) |
-| Mann-Whitney U | Session Pages | Statistically significant improvement |
-
-### Hypotheses
-
-- **H₀ (Null):** No difference in conversion performance between Control and Test campaigns
-- **H₁ (Alternative):** The Test campaign performs significantly better than Control
-
-```python
-from scipy import stats
-
-control = df[df['campaign_name'] == 'Control Campaign']['purchases']
-test    = df[df['campaign_name'] == 'Test Campaign']['purchases']
-
-t_stat, p_value = stats.ttest_ind(control, test)
-
-alpha = 0.05
-if p_value < alpha:
-    print("REJECT H₀ — Statistically significant difference detected")
-else:
-    print("FAIL TO REJECT H₀ — No statistically significant difference")
-```
-
-### Sample Size Calculator
-
-```python
-from scipy import stats
-import numpy as np
-
-def required_sample_size(baseline_cvr=0.12, mde=0.02, alpha=0.05, power=0.8):
-    z_alpha = stats.norm.ppf(1 - alpha/2)
-    z_beta  = stats.norm.ppf(power)
-    p1, p2  = baseline_cvr, baseline_cvr + mde
-    p_avg   = (p1 + p2) / 2
-    n = (z_alpha*np.sqrt(2*p_avg*(1-p_avg)) + z_beta*np.sqrt(p1*(1-p1)+p2*(1-p2)))**2 \
-        / (p2 - p1)**2
-    return int(np.ceil(n))
-
-# Minimum users per variant needed
-print(required_sample_size())  # → ~3,842 users per variant
-```
-
----
-
-## Key Results
-
-| Metric | Control Campaign | Test Campaign | Winner |
-|--------|-----------------|---------------|--------|
-| CTR (Click-Through Rate) | 4.36% | 6.02% | **Test** |
-| View Rate | ~52% | ~57% | **Test** |
-| Cart Rate | ~22% | ~28% | **Test** |
-| Overall Conversion Rate | 12.0% | 13.8% | **Test** |
-| Revenue per User | $54.2 | $61.8 | **Test** |
-| Cost per Acquisition | $28.86 | $15.90 | **Test** |
-
-> ✅ **Decision: SCALE TEST CAMPAIGN** — Test outperforms Control at every funnel stage with statistically significant results (p < 0.05)
-
----
-
-## How to Run
+### Steps
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/Swastikk31/A-B-Testing.git
-cd A-B-Testing
+git clone https://github.com/ashishpatel1908/A-B-testing.git
+cd A-B-testing
 
-# 2. Install dependencies
+# 2. (Optional) Install Python data science dependencies
 pip install pandas numpy matplotlib scipy jupyter
 
-# 3. Create SQLite database and run all 16 SQL queries
-python sql/setup_and_run.py
+# 3. Create the SQLite database and run all 16 SQL queries
+python SQL/setup_and_run.py
 
-# 4. Open Python analysis notebook
+# 4. Launch the statistical analysis notebook
 jupyter notebook marketing_campaign_ab_testing_analysis.ipynb
-
-# 5. Run SQL queries directly (requires SQLite CLI or DB Browser)
-sqlite3 sql/ab_testing.db < sql/ab_test_queries.sql
 ```
 
 ---
 
-## Business Impact
+## 🎯 Business Recommendations
 
-- **Campaign selection** — statistical evidence confirms Test campaign should be scaled
-- **Budget optimization** — reallocate spend from Control to the higher-performing Test variant
-- **Funnel diagnosis** — SQL queries pinpoint exactly where Test outperforms at each stage
-- **Segment insights** — device, region, and age breakdowns guide targeted campaign strategy
-- **Risk reduction** — statistical significance eliminates guesswork from campaign decisions
-- **Reusable framework** — SQL + Python pipeline applicable to any future A/B experiment
+1. **Scale the Test Campaign:** Shift budget away from the Control variant toward the Test campaign to capture the **+38.07% CVR lift** and **44.91% lower CPA**.
+2. **Double Down on High-Converting Segments:** Use the device, region, and age-group breakdowns (`Q11–Q13`) to prioritize top-performing audience slices during rollout.
+3. **Standardize Pre-Test Power Calculations:** Retain the notebook's sample-size calculator and Z-test / Welch t-test / Mann-Whitney U pipeline as a reusable blueprint for future marketing experiments.
 
 ---
 
-## Tools & Technologies
+## 👨‍💻 Repository & Credits
 
-| Tool | Purpose |
-|------|---------|
-| SQL (SQLite) | Funnel metric computation, window functions, CTEs |
-| Python | Statistical testing and EDA |
-| Pandas | Data loading, cleaning, aggregation |
-| NumPy | Numerical operations |
-| SciPy | z-test, t-test, Mann-Whitney U |
-| Matplotlib | Funnel and comparison visualizations |
-| Jupyter Notebook | Interactive analysis environment |
-
----
-
-## Author
-
-**Swastik**
-GitHub: [@Swastikk31](https://github.com/Swastikk31)
-
+- **Repository:** [https://github.com/ashishpatel1908/A-B-testing](https://github.com/ashishpatel1908/A-B-testing) (`@ashishpatel1908`)
+- **Original Framework Author:** Swastik Gupta (`@Swastikk31`)
